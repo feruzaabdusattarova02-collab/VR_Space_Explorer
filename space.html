@@ -1,0 +1,1025 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR SPACE EXPLORER</title>
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#020611;color:white;font-family:Arial;overflow:hidden}
+a-scene{position:fixed;inset:0;z-index:0}
+.hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+.panel{pointer-events:auto;position:absolute;background:rgba(3,13,34,.93);border:1px solid #2879a9;border-radius:12px;padding:12px}
+.topbar{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.brand{padding:10px;color:#52e8ff;font-weight:bold;letter-spacing:2px;background:#061a35;border:1px solid #52e8ff;border-radius:8px}
+.status{background:#061a35;border:1px solid #52e8ff;padding:10px;border-radius:8px;font-size:11px;display:flex;gap:12px;flex-wrap:wrap}
+.status b{color:#52e8ff}
+.left{left:12px;top:67px;width:215px;max-height:calc(100vh - 245px);overflow:auto}
+.right{right:12px;top:67px;width:255px}
+.bottom{left:50%;transform:translateX(-50%);bottom:10px;width:min(700px,calc(100vw - 24px))}
+h3{color:#52e8ff;font-size:12px;margin:0 0 10px}
+button{background:#092448;color:white;border:1px solid #2879a9;border-radius:7px;padding:8px;cursor:pointer;font-size:11px}
+button:hover{background:#104276;border-color:#52e8ff}
+button:active{transform:scale(.97)}
+.planet-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.planet-btn{text-align:left}
+.planet-btn.active{background:#075078;border-color:#52e8ff}
+.planet-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#planetTitle{font-size:19px;color:#52e8ff;margin:4px 0 7px}
+#planetDesc{font-size:11px;line-height:1.5;color:#c3d9ed;min-height:65px}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.data{background:#061a35;padding:7px;border-radius:7px;border:1px solid #173e60}
+.data span{display:block;color:#82a8c8;font-size:9px}
+.data b{color:#52e8ff;font-size:11px}
+.row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.row button{flex:1}
+.controls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bar{height:7px;background:#17314a;border-radius:10px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#13c9ff,#65ffb4);transition:width .2s}
+.meter{display:flex;justify-content:space-between;font-size:10px;margin-top:8px;color:#9dbbd4}
+.small{font-size:10px;color:#9dbbd4;line-height:1.5}
+#radar{width:100%;height:75px;background:#03152a;border:1px solid #174568;border-radius:8px;margin-top:8px}
+.toast{position:absolute;top:68px;left:50%;transform:translateX(-50%);background:#06375a;border:1px solid #52e8ff;padding:10px 16px;border-radius:9px;opacity:0;transition:opacity .3s;font-size:12px;text-align:center;max-width:85vw}
+.toast.show{opacity:1}
+.crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border:1px solid #80edff;border-radius:50%}
+.mission-box{background:#061a35;border:1px solid #235276;border-radius:8px;padding:8px;margin-top:8px}
+.mission-box strong{color:#52e8ff;font-size:11px}
+#landingControls{display:none}
+#roverControls{display:none}
+@media(max-width:760px){
+ .brand{font-size:9px;padding:8px;letter-spacing:1px}
+ .status{font-size:8px;padding:7px;gap:5px}
+ .left{width:140px;left:5px;top:55px;padding:8px;max-height:35vh}
+ .right{width:165px;right:5px;top:55px;padding:8px}
+ .bottom{width:calc(100vw - 10px);bottom:5px;padding:8px}
+ h3{font-size:9px}
+ .planet-btn{font-size:9px;padding:6px 3px}
+ #planetTitle{font-size:14px}
+ #planetDesc{font-size:9px;min-height:50px}
+ .data{padding:5px}
+ .data b{font-size:9px}
+ .controls button{font-size:8px;padding:7px 1px}
+ .bottom .small{font-size:8px}
+}
+</style>
+</head>
+
+<body>
+
+<a-scene
+ background="color:#020611"
+ renderer="antialias:true;colorManagement:true"
+ vr-mode-ui="enabled:true"
+ device-orientation-permission-ui="enabled:true">
+
+ <a-entity id="universe"></a-entity>
+
+ <a-entity id="ship" position="0 2 18">
+  <a-entity id="camera" camera look-controls
+   wasd-controls="acceleration:25">
+   <a-cursor fuse="false"
+    material="color:#55eaff;shader:flat">
+   </a-cursor>
+  </a-entity>
+
+  <a-entity position="0 -1 -1.1">
+   <a-box position="0 -.42 -.18" width="2.5" height=".12" depth=".5" color="#102b46"></a-box>
+   <a-box position="-1.15 .05 -.15" width=".12" height="1.1" depth=".16" color="#163c5d"></a-box>
+   <a-box position="1.15 .05 -.15" width=".12" height="1.1" depth=".16" color="#163c5d"></a-box>
+   <a-box position="0 .58 -.15" width="2.4" height=".12" depth=".16" color="#163c5d"></a-box>
+  </a-entity>
+ </a-entity>
+
+ <a-entity light="type:ambient;intensity:.6"></a-entity>
+ <a-entity light="type:point;intensity:2.2;distance:300" position="0 0 -45" color="#fff2cc"></a-entity>
+ <a-sky color="#020611"></a-sky>
+</a-scene>
+
+<div class="hud">
+
+ <div class="topbar">
+  <div class="brand">✦ VR SPACE EXPLORER</div>
+  <div class="status">
+   <span>TEZLIK: <b id="speed">0</b></span>
+   <span>YOQILG‘I: <b id="fuelText">100%</b></span>
+   <span>MISSIYA: <b id="missionStatus">READY</b></span>
+   <span>BALL: <b id="score">0</b></span>
+  </div>
+ </div>
+
+ <div class="panel left">
+  <h3>GALACTIC NAVIGATION</h3>
+  <div class="planet-list" id="planetList"></div>
+
+  <div class="row">
+   <button onclick="flyToSelected()">🚀 UCHISH</button>
+   <button onclick="toggleOrbits()">◎ ORBITA</button>
+  </div>
+
+  <p class="small">Sayyorani tanlang va unga uchish buyrug‘ini bering.</p>
+
+  <div class="mission-box">
+   <strong>FAOL TOPSHIRIQ</strong>
+   <p class="small" id="missionText">Sayyorani tanlang va unga uching.</p>
+  </div>
+ </div>
+
+ <div class="panel right">
+  <h3>PLANETARY INTELLIGENCE</h3>
+  <div id="planetTitle">QUYOSH</div>
+  <div id="planetDesc">Quyosh tizimining markaziy yulduzi.</div>
+
+  <div class="data-grid">
+   <div class="data"><span>DIAMETR</span><b id="diameter">1 392 700 km</b></div>
+   <div class="data"><span>HARORAT</span><b id="temperature">5 500 °C</b></div>
+   <div class="data"><span>MASOFA</span><b id="distance">0 km</b></div>
+   <div class="data"><span>YO‘LDOSH</span><b id="moons">0</b></div>
+  </div>
+
+  <div class="row">
+   <button onclick="speakInfo()">🔊 OVOZLI MA’LUMOT</button>
+   <button onclick="stopVoice()">■ TO‘XTAT</button>
+  </div>
+
+  <div class="meter"><span>YOQILG‘I ZAXIRASI</span><b id="fuelLabel">100%</b></div>
+  <div class="bar"><i id="fuelBar"></i></div>
+
+  <div class="meter"><span>KEMA MUSTAHKAMLIGI</span><b id="hullLabel">100%</b></div>
+  <div class="bar"><i id="hullBar"></i></div>
+ </div>
+
+ <div class="panel bottom">
+  <div style="display:flex;justify-content:space-between;gap:8px">
+   <h3>FLIGHT CONTROL & RADAR</h3>
+   <span class="small" id="coords">X:0 Y:2 Z:18</span>
+  </div>
+
+  <div class="controls">
+   <button onclick="moveShip(0,0,-4)">▲ OLDINGA</button>
+   <button onclick="moveShip(-4,0,0)">◀ CHAPGA</button>
+   <button onclick="moveShip(0,3,0)">⬆ YUQORI</button>
+   <button onclick="moveShip(4,0,0)">O‘NGGA ▶</button>
+   <button onclick="moveShip(0,-3,0)">⬇ PASTGA</button>
+  </div>
+
+  <div class="row">
+   <button onclick="startMission()">🚀 MISSIYANI BOSHLASH</button>
+   <button onclick="launchAsteroids()">☄ ASTEROID SINOVI</button>
+   <button onclick="toggleSound()" id="soundBtn">♫ OVOZ: ON</button>
+   <button onclick="resetShip()">↺ RESET</button>
+  </div>
+
+  <canvas id="radar" width="600" height="85"></canvas>
+
+  <div class="row" id="landingControls">
+   <button onclick="landOnMars()" id="landingButton">🛬 SAYYORAGA QO‘NISH</button>
+  </div>
+
+  <div class="row" id="roverControls">
+   <button onclick="moveRover(0,-2)">▲ OLDINGA</button>
+   <button onclick="moveRover(-2,0)">◀ CHAPGA</button>
+   <button onclick="moveRover(2,0)">O‘NGGA ▶</button>
+   <button onclick="moveRover(0,2)">⬇ ORQAGA</button>
+   <button onclick="collectSample()">🧪 NAMUNA OLISH</button>
+   <button onclick="returnToSpace()">🚀 KOINOTGA QAYTISH</button>
+  </div>
+
+  <div class="small">
+   WASD — harakat | Sichqoncha — ko‘rish | VR tugmasi — virtual reallik rejimi.
+  </div>
+ </div>
+
+ <div class="toast" id="toast"></div>
+ <div class="crosshair"></div>
+</div>
+
+<script>
+const bodies=[
+ {id:"sun",name:"Quyosh",color:"#ffb52e",radius:4.2,pos:[0,0,-45],diameter:"1 392 700 km",temp:"5 500 °C",moons:"0",dist:"0 km",desc:"Quyosh — Quyosh tizimining markazidagi yulduz. Uning gravitatsiyasi sayyoralarni orbitada ushlab turadi."},
+ {id:"mercury",name:"Merkuriy",color:"#aaa49a",radius:.65,pos:[-13,1,-58],diameter:"4 879 km",temp:"167 °C",moons:"0",dist:"57,9 mln km",desc:"Merkuriy Quyoshga eng yaqin va eng kichik sayyoradir."},
+ {id:"venus",name:"Venera",color:"#e8b66c",radius:1.05,pos:[-5,0,-73],diameter:"12 104 km",temp:"464 °C",moons:"0",dist:"108,2 mln km",desc:"Venera qalin atmosferasi sababli juda issiq sayyoradir."},
+ {id:"earth",name:"Yer",color:"#2679db",radius:1.15,pos:[10,0,-88],diameter:"12 742 km",temp:"15 °C",moons:"1",dist:"149,6 mln km",desc:"Yer — suyuq suv va hayot mavjudligi ma’lum bo‘lgan yagona sayyora."},
+ {id:"mars",name:"Mars",color:"#d65b37",radius:.88,pos:[23,0,-105],diameter:"6 779 km",temp:"−65 °C",moons:"2",dist:"227,9 mln km",desc:"Mars qizil sayyora deb ataladi. Olimlar uning qadimiy daryo vodiylari va muz qatlamlarini o‘rganmoqda."},
+ {id:"jupiter",name:"Yupiter",color:"#d9ad83",radius:2.7,pos:[-25,1,-145],diameter:"139 820 km",temp:"−110 °C",moons:"95+",dist:"778,6 mln km",desc:"Yupiter — Quyosh tizimidagi eng katta sayyora."},
+ {id:"saturn",name:"Saturn",color:"#e2ce93",radius:2.25,pos:[22,0,-184],diameter:"116 460 km",temp:"−140 °C",moons:"146+",dist:"1,43 mlrd km",desc:"Saturn muz va tosh bo‘laklaridan tashkil topgan halqalari bilan mashhur."},
+ {id:"uranus",name:"Uran",color:"#83d9df",radius:1.65,pos:[-18,0,-220],diameter:"50 724 km",temp:"−195 °C",moons:"28",dist:"2,87 mlrd km",desc:"Uran o‘z o‘qi atrofida deyarli yonboshlab aylanadi."},
+ {id:"neptune",name:"Neptun",color:"#3767dc",radius:1.6,pos:[17,0,-255],diameter:"49 244 km",temp:"−200 °C",moons:"16",dist:"4,50 mlrd km",desc:"Neptun Quyoshdan eng uzoq asosiy sayyoradir."}
+];
+
+const universe=document.querySelector("#universe");
+const ship=document.querySelector("#ship");
+const $=id=>document.getElementById(id);
+
+let selected=bodies[0];
+let fuel=100,hull=100,score=0;
+let soundOn=true,missionActive=false,orbitVisible=true;
+let asteroids=[],asteroidTimer=null,audioContext=null;
+let rover=null;
+let marsLanded=false;
+let landedPlanet=null;
+let samplesCollected=0;
+let flightTimer=null,flightBusy=false;
+let landingObjects=[];
+
+const gasGiants=["jupiter","saturn","uranus","neptune"];
+
+function createObject(tag,attrs,parent=universe){
+ const obj=document.createElement(tag);
+ Object.entries(attrs).forEach(([key,value])=>obj.setAttribute(key,value));
+ parent.appendChild(obj);
+ return obj;
+}
+
+function buildSpace(){
+ createObject("a-sphere",{
+  radius:4.2,position:"0 0 -45",color:"#ffb52e",
+  material:"emissive:#ff8c00;emissiveIntensity:1.1;roughness:.8"
+ });
+
+ createObject("a-sphere",{
+  radius:4.8,position:"0 0 -45",color:"#ffcc55",
+  material:"opacity:.10;transparent:true;side:double"
+ });
+
+ for(let i=0;i<650;i++){
+  const x=(Math.random()-.5)*520;
+  const y=(Math.random()-.5)*260;
+  const z=-Math.random()*340-10;
+
+  createObject("a-sphere",{
+   radius:Math.random()*.055+.018,
+   position:`${x} ${y} ${z}`,
+   color:i%7===0?"#8deaff":"#ffffff",
+   material:"emissive:#ffffff;emissiveIntensity:.8"
+  });
+ }
+
+ bodies.slice(1).forEach((b,i)=>{
+  createObject("a-sphere",{
+   id:"body-"+b.id,
+   radius:b.radius,
+   position:b.pos.join(" "),
+   color:b.color,
+   material:`roughness:.82;metalness:.08;emissive:${b.color};emissiveIntensity:.1`
+  });
+
+  createObject("a-sphere",{
+   radius:b.radius*1.13,
+   position:b.pos.join(" "),
+   color:b.color,
+   material:"transparent:true;opacity:.07;side:double"
+  });
+
+  if(b.id==="saturn"){
+   createObject("a-torus",{
+    radius:3.35,radiusTubular:.32,
+    rotation:"72 0 0",position:b.pos.join(" "),
+    color:"#c8b58c",material:"opacity:.8;transparent:true"
+   });
+  }
+
+  if(b.id==="earth"){
+   createObject("a-sphere",{
+    radius:.28,
+    position:`${b.pos[0]+1.8} ${b.pos[1]+.2} ${b.pos[2]}`,
+    color:"#d8e8ff"
+   });
+  }
+ });
+
+ for(let i=0;i<170;i++){
+  const a=Math.random()*Math.PI*2;
+  const r=38+Math.random()*7;
+  const x=Math.cos(a)*r;
+  const y=(Math.random()-.5)*2;
+  const z=-45+Math.sin(a)*r;
+
+  createObject("a-box",{
+   width:.12+Math.random()*.16,
+   height:.12+Math.random()*.16,
+   depth:.12+Math.random()*.16,
+   position:`${x} ${y} ${z}`,
+   rotation:`${Math.random()*360} ${Math.random()*360} ${Math.random()*360}`,
+   color:"#777d89"
+  });
+ }
+
+ bodies.slice(1).forEach((b,i)=>{
+  createObject("a-torus",{
+   radius:18+i*5,radiusTubular:.018,
+   rotation:"90 0 0",position:"0 0 -45",
+   color:"#28516c",material:"opacity:.38;transparent:true"
+  });
+ });
+}
+
+function buildPlanetButtons(){
+ $("planetList").innerHTML="";
+
+ bodies.forEach(b=>{
+  const btn=document.createElement("button");
+  btn.className="planet-btn"+(b.id===selected.id?" active":"");
+  btn.innerHTML=`<span class="planet-dot" style="background:${b.color}"></span>${b.name}`;
+  btn.onclick=()=>selectPlanet(b.id);
+  $("planetList").appendChild(btn);
+ });
+}
+
+function selectPlanet(id){
+ if(marsLanded){
+  toast("Avval KOINOTGA QAYTISH tugmasini bosing!");
+  return;
+ }
+
+ selected=bodies.find(b=>b.id===id)||bodies[0];
+
+ $("planetTitle").textContent=selected.name.toUpperCase();
+ $("planetDesc").textContent=selected.desc;
+ $("diameter").textContent=selected.diameter;
+ $("temperature").textContent=selected.temp;
+ $("distance").textContent=selected.dist;
+ $("moons").textContent=selected.moons;
+
+ buildPlanetButtons();
+ beep(520,.08);
+}
+
+function speakInfo(){
+ if(!("speechSynthesis" in window)){
+  toast("Brauzer ovozli o‘qishni qo‘llab-quvvatlamaydi");
+  return;
+ }
+
+ stopVoice();
+
+ const voice=new SpeechSynthesisUtterance(selected.name+". "+selected.desc);
+ voice.lang="uz-UZ";
+ voice.rate=.9;
+ speechSynthesis.speak(voice);
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+function beep(freq=440,duration=.12){
+ if(!soundOn)return;
+
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+
+  if(audioContext.state==="suspended")audioContext.resume();
+
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.type="sine";
+  oscillator.frequency.value=freq;
+  gain.gain.setValueAtTime(.07,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ $("soundBtn").textContent="♫ OVOZ: "+(soundOn?"ON":"OFF");
+ beep(600,.1);
+}
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2800);
+}
+
+function moveShip(x,y,z){
+ if(marsLanded||flightBusy)return;
+
+ if(fuel<=0){
+  toast("Yoqilg‘i tugadi! RESET tugmasini bosing.");
+  return;
+ }
+
+ const p=ship.object3D.position;
+ p.x+=x;
+ p.y+=y;
+ p.z+=z;
+
+ fuel=Math.max(0,fuel-(Math.abs(x)+Math.abs(y)+Math.abs(z))*.11);
+
+ updateHUD();
+ beep(280,.06);
+ checkMission();
+}
+
+function flyToSelected(){
+ if(marsLanded){
+  toast("Avval sayyoradan koinotga qayting!");
+  return;
+ }
+
+ if(flightBusy){
+  toast("Parvoz davom etmoqda. Biroz kuting!");
+  return;
+ }
+
+ if(fuel<5){
+  toast("Yoqilg‘i yetarli emas!");
+  return;
+ }
+
+ if(selected.id==="sun"){
+  toast("Quyoshga uchish xavfli! Sayyoralardan birini tanlang.");
+  return;
+ }
+
+ const target=selected.pos;
+
+ const dest={
+  x:target[0],
+  y:target[1]+selected.radius+2.5,
+  z:target[2]+selected.radius+5
+ };
+
+ flightBusy=true;
+
+ ship.removeAttribute("animation__flight");
+
+ ship.setAttribute("animation__flight",{
+  property:"position",
+  to:`${dest.x} ${dest.y} ${dest.z}`,
+  dur:5200,
+  easing:"easeInOutQuad"
+ });
+
+ fuel=Math.max(0,fuel-8);
+
+ $("missionStatus").textContent="IN FLIGHT";
+
+ updateHUD();
+
+ toast(selected.name+" tomon parvoz boshlandi!");
+ beep(180,.4);
+
+ clearTimeout(flightTimer);
+
+ flightTimer=setTimeout(()=>{
+  flightBusy=false;
+
+  $("missionStatus").textContent="ARRIVED";
+
+  score+=100;
+
+  toast(selected.name+" yaqiniga yetib keldingiz! +100 ball");
+
+  beep(760,.25);
+  updateHUD();
+  checkMission();
+
+  $("landingControls").style.display="flex";
+
+  $("landingButton").textContent=gasGiants.includes(selected.id)
+   ?"☁ ATMOSFERANI TADQIQ QILISH"
+   :"🛬 "+selected.name.toUpperCase()+"GA QO‘NISH";
+
+ },5400);
+}
+
+function startMission(){
+ if(marsLanded)return;
+
+ missionActive=true;
+ $("missionStatus").textContent="ACTIVE";
+ $("missionText").textContent="Marsga uching, qo‘ning va 3 ta namuna yig‘ing.";
+
+ selectPlanet("mars");
+ toast("MISSIYA BOSHLANDI: Mars tomon uching!");
+ flyToSelected();
+}
+
+function checkMission(){
+ if(!missionActive)return;
+
+ const p=ship.object3D.position;
+ const t=bodies.find(b=>b.id==="mars").pos;
+
+ const d=Math.hypot(
+  p.x-t[0],
+  p.y-t[1],
+  p.z-t[2]
+ );
+
+ if(d<12){
+  missionActive=false;
+  score+=250;
+
+  $("missionStatus").textContent="MARS YAQINIDA";
+  $("missionText").textContent="Marsga qo‘nib, 3 ta namuna to‘plang.";
+
+  updateHUD();
+ }
+}
+
+/* BARCHA SAYYORALARGA QO‘NISH VA ATMOSFERA TADQIQOTI */
+function landOnMars(){
+
+ if(flightBusy){
+  toast("Parvoz tugashini kuting!");
+  return;
+ }
+
+ if(selected.id==="sun"){
+  toast("Quyoshga qo‘nish mumkin emas!");
+  return;
+ }
+
+ if(marsLanded){
+  toast("Siz allaqachon sayyorani tadqiq qilyapsiz!");
+  return;
+ }
+
+ const p=ship.object3D.position;
+ const planet=selected;
+
+ const distance=Math.hypot(
+  p.x-planet.pos[0],
+  p.y-planet.pos[1],
+  p.z-planet.pos[2]
+ );
+
+ if(distance>12){
+  toast("Avval "+planet.name+" sayyorasiga uchib boring!");
+  return;
+ }
+
+ marsLanded=true;
+ landedPlanet=planet;
+ samplesCollected=0;
+
+ $("landingControls").style.display="none";
+
+ const isGasGiant=gasGiants.includes(planet.id);
+
+ // Tadqiqot maydoni
+ const ground=createObject("a-plane",{
+  width:32,
+  height:32,
+  rotation:"-90 0 0",
+  position:`${planet.pos[0]} 1 ${planet.pos[2]}`,
+  color:isGasGiant?"#8bb8d5":planet.color,
+  material:isGasGiant
+   ?"opacity:.55;transparent:true;roughness:1"
+   :"roughness:1"
+ });
+
+ landingObjects.push(ground);
+
+ // Toshlar yoki atmosfera bulutlari
+ for(let i=0;i<35;i++){
+
+  const x=planet.pos[0]+(Math.random()-.5)*25;
+  const z=planet.pos[2]+(Math.random()-.5)*25;
+
+  const y=isGasGiant
+   ?2+Math.random()*5
+   :1.1;
+
+  const object=createObject("a-sphere",{
+   radius:isGasGiant
+    ?.35+Math.random()*.65
+    :.15+Math.random()*.35,
+
+   position:`${x} ${y} ${z}`,
+
+   color:isGasGiant
+    ?"#e6e0d5"
+    :(i%2===0?"#67352d":"#b75b3d"),
+
+   material:isGasGiant
+    ?"opacity:.65;transparent:true;roughness:1"
+    :"roughness:1"
+  });
+
+  landingObjects.push(object);
+ }
+
+ // Tadqiqot apparati
+ rover=createObject("a-entity",{
+  id:"mars-rover",
+  position:`${planet.pos[0]} 1.25 ${planet.pos[2]-2}`
+ });
+
+ createObject("a-box",{
+  width:1.5,
+  height:.45,
+  depth:1.8,
+  color:isGasGiant?"#55d9ff":"#d8dce2",
+  position:"0 .4 0"
+ },rover);
+
+ createObject("a-box",{
+  width:.7,
+  height:.55,
+  depth:.7,
+  color:"#f0a52d",
+  position:"0 .88 -.1"
+ },rover);
+
+ createObject("a-cylinder",{
+  radius:.12,
+  height:.55,
+  color:"#777f8c",
+  position:"0 1.25 -.35"
+ },rover);
+
+ [-.85,.85].forEach(x=>{
+  [-.55,.55].forEach(z=>{
+   createObject("a-cylinder",{
+    radius:.34,
+    height:.2,
+    rotation:"0 0 90",
+    position:`${x} .12 ${z}`,
+    color:"#202832"
+   },rover);
+  });
+ });
+
+ ship.setAttribute("position",
+  `${planet.pos[0]} 3.2 ${planet.pos[2]+1}`
+ );
+
+ $("roverControls").style.display="flex";
+
+ $("missionText").textContent=isGasGiant
+  ?planet.name+" atmosferasini o‘rganing va 3 ta namuna yig‘ing."
+  :planet.name+" yuzasini o‘rganing va 3 ta namuna yig‘ing.";
+
+ $("missionStatus").textContent=isGasGiant
+  ?"ATMOSPHERE"
+  :"LANDED";
+
+ toast(isGasGiant
+  ?planet.name+" atmosferasiga kirdingiz! Tadqiqot apparati tayyor!"
+  :planet.name+" sayyorasiga muvaffaqiyatli qo‘ndingiz!");
+
+ beep(850,.4);
+ updateHUD();
+}
+
+/* TADQIQOT APPARATINI BOSHQARISH */
+function moveRover(dx,dz){
+
+ if(!marsLanded||!rover||!landedPlanet){
+  toast("Avval sayyoraga qo‘ning!");
+  return;
+ }
+
+ const p=rover.object3D.position;
+ const planet=landedPlanet;
+
+ const nextX=p.x+dx;
+ const nextZ=p.z+dz;
+
+ if(Math.abs(nextX-planet.pos[0])>12||
+    Math.abs(nextZ-planet.pos[2])>12){
+
+  toast("Tadqiqot hududidan chiqib ketdingiz!");
+  return;
+ }
+
+ p.x=nextX;
+ p.z=nextZ;
+
+ ship.setAttribute("position",`${p.x} 3.2 ${p.z+3}`);
+
+ updateHUD();
+ beep(320,.07);
+}
+
+/* SAYYORADAN NAMUNA YIG‘ISH */
+function collectSample(){
+
+ if(!marsLanded||!landedPlanet){
+  toast("Namuna olish uchun sayyoraga qo‘ning!");
+  return;
+ }
+
+ if(samplesCollected>=3){
+  toast("Barcha 3 ta namuna yig‘ildi!");
+  return;
+ }
+
+ samplesCollected++;
+ score+=100;
+
+ $("missionText").textContent=
+  landedPlanet.name+" namunalari: "+samplesCollected+"/3";
+
+ if(samplesCollected===3){
+
+  score+=300;
+
+  $("missionStatus").textContent="SUCCESS";
+
+  $("missionText").textContent=
+   landedPlanet.name+" tadqiqoti muvaffaqiyatli yakunlandi!";
+
+  toast(landedPlanet.name+" tadqiqoti bajarildi! +300 BONUS!");
+
+ }else{
+
+  toast("Namuna olindi! "+samplesCollected+"/3");
+ }
+
+ updateHUD();
+ beep(780,.2);
+}
+
+/* KOINOTGA QAYTISH */
+function returnToSpace(){
+
+ if(!marsLanded){
+  toast("Siz hali sayyoraga qo‘nmagansiz!");
+  return;
+ }
+
+ marsLanded=false;
+ landedPlanet=null;
+
+ if(rover){
+  rover.remove();
+  rover=null;
+ }
+
+ landingObjects.forEach(obj=>obj.remove());
+ landingObjects=[];
+
+ $("roverControls").style.display="none";
+ $("landingControls").style.display="none";
+
+ ship.removeAttribute("animation__flight");
+ ship.setAttribute("position","0 2 18");
+
+ $("missionStatus").textContent="READY";
+ $("missionText").textContent="Sayyorani tanlang va unga uching.";
+
+ selected=bodies[0];
+
+ buildPlanetButtons();
+ updateHUD();
+
+ toast("Kosmik kemaga qaytdingiz!");
+}
+
+/* ASTEROID SINOVI */
+function launchAsteroids(){
+
+ if(asteroidTimer){
+  toast("Asteroid sinovi allaqachon faol!");
+  return;
+ }
+
+ if(hull<=0){
+  toast("Kema shikastlangan. Avval RESET qiling.");
+  return;
+ }
+
+ if(marsLanded){
+  toast("Avval koinotga qayting!");
+  return;
+ }
+
+ toast("DIQQAT! Asteroidlar yaqinlashmoqda. Ulardan qoching!");
+
+ for(let i=0;i<12;i++){
+
+  const asteroid=createObject("a-sphere",{
+   radius:.45+Math.random()*.5,
+   position:`${(Math.random()-.5)*20} ${(Math.random()-.5)*9} ${-12-Math.random()*35}`,
+   color:"#777b86",
+   material:"roughness:1"
+  });
+
+  asteroids.push(asteroid);
+ }
+
+ let tick=0;
+
+ asteroidTimer=setInterval(()=>{
+
+  tick++;
+
+  asteroids.forEach(a=>{
+
+   const p=a.object3D.position;
+   p.z+=1.4;
+
+   if(p.z>4){
+    p.z=-40-Math.random()*30;
+    p.x=(Math.random()-.5)*20;
+    p.y=(Math.random()-.5)*9;
+   }
+
+   const s=ship.object3D.position;
+
+   if(Math.hypot(p.x-s.x,p.y-s.y,p.z-s.z)<2.3){
+
+    hull=Math.max(0,hull-12);
+    p.z=-35;
+
+    toast("TO‘QNASHUV! Kema mustahkamligi kamaydi!");
+    beep(90,.3);
+    updateHUD();
+   }
+  });
+
+  if(tick>50||hull<=0){
+
+   stopAsteroids();
+
+   if(hull<=0)
+    toast("KEMA SHIKASTLANDI! RESET tugmasini bosing.");
+   else
+    toast("Asteroid sinovi yakunlandi!");
+  }
+
+ },180);
+}
+
+function stopAsteroids(){
+
+ if(asteroidTimer){
+  clearInterval(asteroidTimer);
+  asteroidTimer=null;
+ }
+
+ asteroids.forEach(a=>a.remove());
+ asteroids=[];
+}
+
+/* RESET */
+function resetShip(){
+
+ if(marsLanded){
+  returnToSpace();
+ }
+
+ clearTimeout(flightTimer);
+ flightBusy=false;
+
+ ship.removeAttribute("animation__flight");
+ ship.setAttribute("position","0 2 18");
+
+ fuel=100;
+ hull=100;
+ missionActive=false;
+ samplesCollected=0;
+
+ stopAsteroids();
+
+ $("landingControls").style.display="none";
+ $("roverControls").style.display="none";
+
+ $("missionStatus").textContent="READY";
+ $("missionText").textContent="Sayyorani tanlang va unga uching.";
+
+ updateHUD();
+
+ toast("Kema boshlang‘ich holatga qaytdi!");
+ beep(500,.12);
+}
+
+function toggleOrbits(){
+
+ orbitVisible=!orbitVisible;
+
+ universe.querySelectorAll("a-torus").forEach(t=>{
+  if(t.getAttribute("radius")!=="3.35"){
+   t.setAttribute("visible",orbitVisible);
+  }
+ });
+
+ toast("Orbita chiziqlari: "+(orbitVisible?"YOQILDI":"O‘CHIRILDI"));
+}
+
+/* HUD YANGILASH */
+function updateHUD(){
+
+ $("fuelText").textContent=Math.round(fuel)+"%";
+ $("fuelLabel").textContent=Math.round(fuel)+"%";
+ $("fuelBar").style.width=fuel+"%";
+
+ $("hullLabel").textContent=Math.round(hull)+"%";
+ $("hullBar").style.width=hull+"%";
+
+ $("score").textContent=score;
+
+ const p=ship.object3D.position;
+
+ $("coords").textContent=
+  `X:${p.x.toFixed(1)} | Y:${p.y.toFixed(1)} | Z:${p.z.toFixed(1)}`;
+
+ $("speed").textContent=(fuel>0?"12.5":"0");
+}
+
+/* RADAR */
+function drawRadar(){
+
+ const canvas=$("radar");
+ const ctx=canvas.getContext("2d");
+
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ ctx.strokeStyle="#14506b";
+ ctx.lineWidth=1;
+
+ for(let x=0;x<canvas.width;x+=50){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,canvas.height);
+  ctx.stroke();
+ }
+
+ for(let y=0;y<canvas.height;y+=25){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(canvas.width,y);
+  ctx.stroke();
+ }
+
+ ctx.strokeStyle="#2ddcff";
+ ctx.beginPath();
+ ctx.arc(300,42,35,0,Math.PI*2);
+ ctx.stroke();
+
+ ctx.fillStyle="#62ffbb";
+ ctx.beginPath();
+ ctx.arc(300,42,4,0,Math.PI*2);
+ ctx.fill();
+
+ const p=ship.object3D.position;
+ ctx.fillStyle="#ffcf61";
+
+ bodies.slice(1).forEach(b=>{
+
+  const x=300+(b.pos[0]-p.x)*1.6;
+  const y=42+(b.pos[2]-p.z)*.25;
+
+  if(x>0&&x<600&&y>0&&y<85){
+
+   ctx.beginPath();
+   ctx.arc(x,y,3,0,Math.PI*2);
+   ctx.fill();
+  }
+ });
+
+ requestAnimationFrame(drawRadar);
+}
+
+/* KLAVIATURA */
+window.addEventListener("keydown",e=>{
+
+ const k=e.key.toLowerCase();
+
+ if(k==="arrowup"){
+  marsLanded?moveRover(0,-2):moveShip(0,0,-3);
+ }
+
+ if(k==="arrowdown"){
+  marsLanded?moveRover(0,2):moveShip(0,0,3);
+ }
+
+ if(k==="arrowleft"){
+  marsLanded?moveRover(-2,0):moveShip(-3,0,0);
+ }
+
+ if(k==="arrowright"){
+  marsLanded?moveRover(2,0):moveShip(3,0,0);
+ }
+
+ if(k==="r"){
+  resetShip();
+ }
+});
+
+/* LOYIHANI ISHGA TUSHIRISH */
+buildSpace();
+buildPlanetButtons();
+selectPlanet("sun");
+drawRadar();
+updateHUD();
+setInterval(updateHUD,500);
+
+</script>
+
+</body>
+</html>

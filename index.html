@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR Space Explorer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🚀 VR SPACE EXPLORER</div>
+        <nav>
+            <a href="#home">Bosh sahifa</a>
+            <a href="#planets">Sayyoralar</a>
+            <a href="#missions">Missiyalar</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p class="subtitle">VIRTUAL REALITY EXPERIENCE</p>
+            <h1>KOSMOSGA<br><span>SAYOHAT</span></h1>
+            <p class="description">
+                Koinot sirlarini kashf eting.
+                Sayyoralar orasida sayohat qiling
+                va o‘z kosmik missiyangizni boshlang.
+            </p>
+            <button onclick="startJourney()">
+                SAYOHATNI BOSHLASH 🚀
+            </button>
+        </div>
+    </section>
+
+    <section class="planets" id="planets">
+        <h2>QUYOSH TIZIMI</h2>
+        <p class="section-text">Sayyoralarni tanlang va ular bilan tanishing</p>
+
+        <div class="planet-grid">
+
+            <div class="planet-card" onclick="showPlanet('Merkuriy')">
+                <div class="planet mercury"></div>
+                <h3>Merkuriy</h3>
+                <p>Quyoshga eng yaqin sayyora</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Venera')">
+                <div class="planet venus"></div>
+                <h3>Venera</h3>
+                <p>Eng issiq sayyora</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Yer')">
+                <div class="planet earth"></div>
+                <h3>Yer</h3>
+                <p>Bizning yashash sayyoramiz</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Mars')">
+                <div class="planet mars"></div>
+                <h3>Mars</h3>
+                <p>Qizil sayyora</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Yupiter')">
+                <div class="planet jupiter"></div>
+                <h3>Yupiter</h3>
+                <p>Eng katta sayyora</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Saturn')">
+                <div class="planet saturn"></div>
+                <h3>Saturn</h3>
+                <p>Halqali sayyora</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Uran')">
+                <div class="planet uranus"></div>
+                <h3>Uran</h3>
+                <p>Muzli gigant</p>
+            </div>
+
+            <div class="planet-card" onclick="showPlanet('Neptun')">
+                <div class="planet neptune"></div>
+                <h3>Neptun</h3>
+                <p>Quyoshdan eng uzoq sayyora</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="missions" id="missions">
+        <h2>KOSMIK MISSIYALAR</h2>
+        <div class="mission-card">
+            <h3>🌌 Birinchi kosmik sayohat</h3>
+            <p>Raketangizni boshqaring va sayyoralar bilan tanishing.</p>
+            <button onclick="startJourney()">Missiyani boshlash</button>
+        </div>
+    </section>
+
+    <div id="planetModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePlanet()">×</span>
+            <h2 id="planetName"></h2>
+            <p id="planetInfo"></p>
+        </div>
+    </div>
+
+    <footer>
+        VR SPACE EXPLORER | VR/AR TEXNOLOGIYALARI
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
